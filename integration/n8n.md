@@ -33,6 +33,10 @@ Restart n8n if the nodes do not appear in the picker. See the [package installat
 
 ## Read an account without a wallet secret
 
+After installing the Atto node, download the [read-only account workflow (JSON)](https://github.com/attocash/integrations-n8n/blob/n8n-node-v0.4.6/examples/read-account.json) and import it from the workflow menu. It uses the public Atto Genesis address and has no saved credential. Create the credential in step 1 below, select it in **Read Atto Account**, and run the workflow once. Expect `found: true`.
+
+To build the lookup manually:
+
 1. Create an **Atto API** credential. For the public LIVE service, use `https://gatekeeper.live.application.atto.cash` as **Node Base URL**. Leave **Wallet Secret** and **API Key** blank.
 2. Add a **Manual Trigger**, then connect an **Atto** node and select that credential.
 3. Select resource **Account**, operation **Get**, and enter a public Atto address in **Address**. Use your wallet's public address or one from the [explorer](/explorer).
