@@ -15,7 +15,7 @@ For capabilities and the approval flow before setup, see the [Atto MCP overview]
 
 You need Node.js 24.15.0 or newer, an MCP client that supports local stdio servers, and an accessible OS password store. The current package is in beta; use the latest Node.js 24.x release. See the [package requirements](https://www.npmjs.com/package/@attocash/mcp).
 
-macOS uses Keychain and Windows uses Credential Manager. On Linux, install `secret-tool` and use an unlocked Secret Service provider, such as GNOME Keyring or KWallet, in your desktop D-Bus session. Start the MCP client as the same OS user with access to that session.
+macOS uses Keychain. On Windows, the wallet uses Credential Manager and needs the [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version) for your Node.js architecture. Run `node -p "process.arch"` to check which download to use. On Linux, install `secret-tool` and use an unlocked Secret Service provider, such as GNOME Keyring or KWallet, in your desktop D-Bus session. Start the MCP client as the same OS user with access to that session.
 
 ## Connect with read-only access
 
