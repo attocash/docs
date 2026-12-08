@@ -20,7 +20,7 @@ npm install --global @attocash/cli
 atto --help
 ```
 
-Wallet secrets use macOS Keychain, Windows Credential Manager, or Linux Secret Service. Linux also needs `secret-tool`, an unlocked provider such as GNOME Keyring or KWallet, and access to the desktop D-Bus session. There is no plaintext-secret fallback when the password store is unavailable.
+Wallet secrets use macOS Keychain, Windows Credential Manager, or Linux Secret Service. On Windows, the wallet also needs the [Microsoft Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-supported-redistributable-version) for your Node.js architecture. Run `node -p "process.arch"` to check which download to use. Linux also needs `secret-tool`, an unlocked provider such as GNOME Keyring or KWallet, and access to the desktop D-Bus session. There is no plaintext-secret fallback when the password store is unavailable.
 
 ## Create a wallet and read its balance
 
