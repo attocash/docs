@@ -33,7 +33,7 @@ Restart n8n if the nodes do not appear in the picker. See the [package installat
 
 ## Read an account without a wallet secret
 
-After installing the Atto node, try the [read-only account workflow](https://github.com/attocash/integrations-n8n/blob/0248252d52487e199f9485ef58ecf135919f5909/examples/read-account.json) from Atto node release `0.4.6`:
+After installing the Atto node, try the [read-only account workflow](https://github.com/attocash/integrations-n8n/blob/0b4465824e22708a1e4e8ed366b5c6f3d9f34415/examples/read-account.json) from Atto node release `0.5.0`:
 
 1. On GitHub, choose **Download raw file** to save `read-account.json`.
 2. In the n8n workflow menu, choose **Import → From file** (or **Import from File**, depending on your version) and select the JSON. If n8n offers to connect its MCP connector, choose **Skip**; this workflow does not use it.
