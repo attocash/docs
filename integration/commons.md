@@ -20,7 +20,7 @@ This first example runs locally. It does not create keys, connect to a node, or 
 Use Node.js 24 or newer for this example. Install Core in your JavaScript project:
 
 ```bash
-npm install @attocash/commons-core@8.0.0
+npm install --save-exact @attocash/commons-core@9.1.0
 ```
 
 Save this as `amount.mjs`, then run `node amount.mjs`:
@@ -66,9 +66,9 @@ Kotlin/JVM, JavaScript, and Wasm support varies by module. Check the module READ
 For JavaScript node access, install Core, the node interfaces, and the remote client at matching versions:
 
 ```bash
-npm install @attocash/commons-core@8.0.0 \
-  @attocash/commons-node@8.0.0 \
-  @attocash/commons-node-remote@8.0.0
+npm install --save-exact @attocash/commons-core@9.1.0 \
+  @attocash/commons-node@9.1.0 \
+  @attocash/commons-node-remote@9.1.0
 ```
 
 Use the [remote-client guide](https://github.com/attocash/commons/tree/main/commons-node-remote) for connection setup and the [Node API](/api/node) for endpoint contracts. The [maintained JavaScript example](https://github.com/attocash/commons/tree/main/examples/js-client) shows a fuller wallet flow against mock services; it requires Node.js 24 or newer and a container runtime. Treat its generated keys as disposable demo material, not production wallet credentials.
@@ -88,8 +88,7 @@ Keep reads separate from writes. An account query needs a public address; publis
 - [Commons source and module documentation](https://github.com/attocash/commons)
 - [Published Core package](https://www.npmjs.com/package/@attocash/commons-core)
 - [Advanced Commons integration](/docs/integration/advanced/offline-signing-with-atto-commons) — lower-level concepts and version-pinned examples.
-  Try its JavaScript examples in a fresh directory outside this project. Their install command uses Commons `7.0.2` and would replace the `8.0.0` packages installed above if run here.
 - [Browser tools](/docs/tools) — inspect encodings, addresses, blocks, and network data.
 - [All integration paths](/docs/integration)
 
-The local amount example above was checked with Commons Core 8.0.0. Keep related modules on matching releases and consult the [release notes](https://github.com/attocash/commons/releases) before upgrading across major versions.
+The local amount example above was checked with Commons Core 9.1.0. The advanced guide uses the same release, so you can continue in the same JavaScript project. Keep related modules on matching releases and consult the [release notes](https://github.com/attocash/commons/releases) before upgrading across major versions.

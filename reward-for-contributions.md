@@ -53,8 +53,8 @@ To qualify for the critical vulnerability tier, report the issue privately throu
 | Critical vulnerability | 1,500,000 ATTO | Private report of an urgent security issue that could threaten users, funds, or core network safety. |
 | Epic PR | 1,500,000 ATTO | Large accepted project with broad impact across one or more repositories. |
 | Major PR | 400,000 ATTO | Meaningful accepted feature, integration, refactor, documentation project, or fix. |
-| Minor PR | 100,000 ATTO | Smaller accepted improvement, bug fix, documentation update, test, or tool change. |
-| Tweak PR | 20,000 ATTO | Small accepted cleanup, copy fix, UI polish, optimization, or maintenance change. |
+| Minor PR | 40,000 ATTO | Smaller accepted improvement, bug fix, documentation update, test, or tool change. |
+| Tweak PR | 5,000 ATTO | Small accepted cleanup, copy fix, UI polish, optimization, or maintenance change. |
 
 ## How Rewards Are Assigned
 
@@ -64,7 +64,7 @@ After the labeled PR is merged, the ATTO reward is sent automatically.
 
 The tier can depend on impact, difficulty, completeness, review effort, and how useful the change is to the project.
 
-Reward amounts are guidelines and may change over time. If reward amounts change, maintainers will consider the date when the tier label was assigned or the private security report was acknowledged.
+Reward amounts are guidelines and may change over time. PR rewards use the rate in effect when the bot processes the payout, including for PRs that already have a tier label. For private security reports, maintainers may consider when they acknowledged the report.
 
 ## How To Contribute
 
