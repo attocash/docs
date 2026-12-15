@@ -22,30 +22,32 @@ Key generation and signing happen locally, while the examples use online clients
 
 For the network examples later in this guide, ensure you have access to the following components:
 
-* An **Atto Historical Node** (with its REST API endpoint) connected to the main network.
+* An **Atto Historical Node** with a REST API endpoint.
 * An **Atto Work Server** for generating the Proof-of-Work required by transactions.
 
-Typically, integrators will run their own historical node and work server. For testing, you may use Atto's public
-endpoints (available upon request). In the code examples below, we will use the main network configuration.
+Use a local test network and disposable accounts for the JavaScript walkthrough. Point the node client and worker
+at the same test network. The wallet can sign and publish OPEN and RECEIVE blocks automatically. Do not use real funds.
 
 
 ## Installation
 
 Make sure the Atto Commons libraries are available in your project:
 
-The JavaScript examples use Commons 7.0.2. Keep their packages on matching versions, and check the JVM examples against the release you install. For a shorter introduction, start with the [Commons getting-started guide](/docs/integration/commons).
+The JavaScript examples use Commons 9.1.0, the same release as the [Commons getting-started guide](/docs/integration/commons). Continue in that project to add the remaining modules. Check the JVM examples against the release you install.
 
 <Tabs groupId="library">
   <TabItem value="js" label="JavaScript">
 
     For the `check-address.mjs` example below, you can run this install command in an empty directory without running `npm init` first. Node.js treats `.mjs` files as ES modules, so you don't need to set `"type": "module"` in `package.json`.
 
+    Use Node.js 24 or newer. Keep `check-address.mjs` separate. Save the JavaScript block from **Key Generation and Derivation** as `advanced.mjs`, then append each later JavaScript block in order. The blocks share variables and imports. To try just the key and address sections offline, run `node advanced.mjs` before appending the network code.
+
     ```bash
-      npm i @attocash/commons-core@7.0.2 \
-        @attocash/commons-node@7.0.2 \
-        @attocash/commons-node-remote@7.0.2 \
-        @attocash/commons-wallet@7.0.2 \
-        @attocash/commons-worker-remote@7.0.2
+      npm i --save-exact @attocash/commons-core@9.1.0 \
+        @attocash/commons-node@9.1.0 \
+        @attocash/commons-node-remote@9.1.0 \
+        @attocash/commons-wallet@9.1.0 \
+        @attocash/commons-worker-remote@9.1.0
     ```
 
   </TabItem>
@@ -117,18 +119,15 @@ from a hex string if you have one (for example, from a mnemonic or another sourc
       toHex,
     } from '@attocash/commons-core';
 
-    // Generate a new mnemonic and derive a private key (index 0)
-    (async () => {
-      const mnemonic = await AttoMnemonic.generate();
+    // Run in an ES module. Keep the seed and key available for the next snippets.
+    const mnemonic = await AttoMnemonic.generate();
+    const seed = await mnemonic.toSeedAsync();
+    const index0 = toAttoIndex(0);
+    const privateKey0 = await seed.toPrivateKey(index0);
 
-      const seed = await mnemonic.toSeedAsync();
-      const index0 = toAttoIndex(0);
-      const privateKey0 = await seed.toPrivateKey(index0);
-
-      // Derive the public key if needed
-      const publicKey0 = await privateKey0.toPublicKey();
-      console.log('Public Key (hex):', toHex(publicKey0.value));
-    })();
+    // Derive the public key if needed
+    const publicKey0 = await privateKey0.toPublicKey();
+    console.log('Public Key (hex):', toHex(publicKey0.value));
     ```
 
   </TabItem>
@@ -188,9 +187,7 @@ currently `AttoAlgorithm.V1` for Ed25519-based addresses) and the public key, an
     ```javascript
     import { AttoAddress, AttoAlgorithm } from '@attocash/commons-core';
 
-    // Assume we have a private key from the previous section (e.g., privateKey0)
-    const publicKey = await privateKey0.toPublicKey(); // derive Ed25519 public key
-    const address = publicKey.toAddress(AttoAlgorithm.V1); // build the Atto address
+    const address = publicKey0.toAddress(AttoAlgorithm.V1);
     console.log('Address:', address.toString());
     console.log('Parsed address:', AttoAddress.parse(address.toString()).toString());
     ```
@@ -239,9 +236,9 @@ Proof-of-Work (PoW). The Atto Commons library can create these for you:
     import { AttoNodeClientAsyncBuilder } from '@attocash/commons-node-remote';
     import { AttoWorkerAsyncBuilder } from '@attocash/commons-worker-remote';
 
-    // Configure endpoints (using mainnet infra in this example)
-    const nodeClient = new AttoNodeClientAsyncBuilder('https://my-historical-node.mydomain.cash').build();
-    const worker = new AttoWorkerAsyncBuilder('https://my-work-server.mydomain.cash').build();
+    // Replace these placeholders with the endpoints for your test network.
+    const nodeClient = new AttoNodeClientAsyncBuilder('https://node.example.invalid').build();
+    const worker = new AttoWorkerAsyncBuilder('https://worker.example.invalid').build();
     ```
 
   </TabItem>
@@ -288,19 +285,23 @@ and height, among other data. We can store this in a map for quick lookup.
   <TabItem value="js" label="JavaScript">
 
     ```javascript
-    // Prepare a list of addresses to monitor (in this example, our hot wallet and another account)
-    const addressesToMonitor = [hotWalletAddress, anotherAddress];
+    // Derive a second address from the same disposable seed for the SEND example.
+    const recipientIndex = toAttoIndex(2);
+    const publicKey2 = await (await seed.toPrivateKey(recipientIndex)).toPublicKey();
+    const address2 = publicKey2.toAddress(AttoAlgorithm.V1);
+    const addressesToMonitor = [address, address2];
     const accountsInfo = await nodeClient.accountByAddresses(addressesToMonitor);
 
     // Create a map of address -> account info for easy reference
     const accountMap = new Map(accountsInfo.map(acc => [acc.address.toString(), acc]));
 
-    // Example: print the current balance and height of the hot wallet
-    const hotWalletInfo = accountMap.get(hotWalletAddress.toString());
-    if (hotWalletInfo) {
-    console.log("Hot Wallet Balance:", hotWalletInfo.balance.toString());
-    console.log("Hot Wallet Height:", hotWalletInfo.height.toString());
-  }
+    const account0 = accountMap.get(address.toString());
+    if (account0) {
+      console.log('Account[0] balance:', account0.balance.toString());
+      console.log('Account[0] height:', account0.height.toString());
+    } else {
+      console.log('Account[0] is not open on this node');
+    }
     ```
 
   </TabItem>
@@ -349,10 +350,9 @@ and height, among other data. We can store this in a map for quick lookup.
   </TabItem>
 </Tabs>
 
-If an address has never received any funds (and thus has no account entry on the ledger yet), the `client.account` call
-will return no entry for it. In our example, `anotherAddress` might be a brand new address (no
-funds yet), so it would not appear in `accountsInfo`. We handle this by checking `existingAccount == null` later when
-receiving funds.
+If an address has no account entry on the ledger yet, the lookup returns no entry for it. For example, a newly derived
+address may be absent from `accountsInfo`. The auto-receiver below handles the difference between opening a new account
+and receiving into an existing account.
 
 ## Receiving Incoming Transactions (Opening / Receiving)
 
@@ -373,28 +373,16 @@ the retry cadence, and the default representative used for new accounts.
   <TabItem value="js" label="JavaScript">
 
     ```javascript
-    import {
-      AttoAmount,
-      AttoUnit,
-      AttoAddress,
-      AttoAlgorithm,
-      AttoPublicKey,
-      toAttoIndex,
-    } from '@attocash/commons-core';
+    import { AttoAmount, AttoUnit } from '@attocash/commons-core';
     import { AttoAccountMonitorAsyncBuilder } from '@attocash/commons-node';
     import { AttoWalletAsyncBuilder } from '@attocash/commons-wallet';
 
-    // Assumes you already created `nodeClient`, `worker`, and have a `seed` from the key section.
     const accountMonitor = new AttoAccountMonitorAsyncBuilder(nodeClient).build();
 
-    // Optional: default representative provider (used when opening an account)
-    const defaultRepresentativeProvider = () => {
-      const dummyBytes = new Int8Array(32);
-      return new AttoAddress(AttoAlgorithm.V1, new AttoPublicKey(dummyBytes));
-    };
+    // For this local example only. Choose a voting representative for production.
+    const defaultRepresentativeProvider = () => address;
 
-    // Build a wallet with auto-receiver enabled. It will automatically open/receive
-    // for any receivables found for accounts derived from your seed.
+    // Auto-receive qualifying transfers for the accounts registered below.
     const wallet = new AttoWalletAsyncBuilder(nodeClient, worker)
       .signerProviderSeed(seed)
       .enableAutoReceiver(
@@ -405,8 +393,7 @@ the retry cadence, and the default representative used for new accounts.
       )
       .build();
 
-    // Example: open first account (index 0) so it’s tracked by the wallet
-    const index0 = toAttoIndex(0);
+    // Register index 0 in the wallet for tracking. This does not publish an open block.
     await wallet.openAccount(index0);
 
     // You can derive/show its address
@@ -491,30 +478,28 @@ Commons wallet `send` will build the new send block and handle signing, PoW, and
 Important considerations before sending:
 
 * The sending account must have a sufficient balance.
-* You must use the correct current height of the account (the library handles this if you pass the latest
-`existingAccount` object).
+* The send must build on the sender’s latest account state.
 * Each send reduces the account’s balance and increases its height.
 
-Below we craft a send from our `hotWalletAddress` to `anotherAddress` for an example amount of 100.1 ATTO. We assume `accountMap` has been kept up-to-date with the latest state of
-`hotWalletAddress` (including any receives done above).
+The example amount is 100.1 ATTO, from index 0 to index 2. The JavaScript wallet loads the sender’s account state;
+the `accountMap` above is only for inspection.
 
 <Tabs groupId="library">
   <TabItem value="js" label="JavaScript">
 
+    Register index 2 before asking the wallet for its address. Defining `sendTestPayment` does not send anything. Finish the monitoring section below before calling it.
+
     ```javascript
-    import { AttoAmount, AttoUnit, toAttoIndex } from '@attocash/commons-core';
+    // Register index 2 for auto-receive and wallet address lookup.
+    await wallet.openAccount(recipientIndex);
 
-    // Define the amount to send (100.1 ATTO in this example)
-    const amount = AttoAmount.from(AttoUnit.ATTO, '100.1');
-
-    // Assume you built `wallet` earlier and opened index 0
-    const index0 = toAttoIndex(0);
-
-    // Derive the recipient address from account index 2 via the wallet (mirrors Kotlin/Java)
-    const recipientIndex = toAttoIndex(2);
-    const recipientAddress = await wallet.getAddress(recipientIndex);
-    const tx = await wallet.sendByIndex(index0, recipientAddress, amount, null);
-    console.log(`Sent ${amount} from index 0 to ${recipientAddress}. Tx hash: ${tx.hash}`);
+    export async function sendTestPayment() {
+      const amount = AttoAmount.from(AttoUnit.ATTO, '100.1');
+      const recipientAddress = await wallet.getAddress(recipientIndex);
+      const tx = await wallet.sendByIndex(index0, recipientAddress, amount, null);
+      console.log(`Sent ${amount.toFormattedString(AttoUnit.ATTO)} ATTO from index 0 to ${recipientAddress}. Tx hash: ${tx.hash}`);
+      return tx;
+    }
     ```
 
   </TabItem>
@@ -585,35 +570,39 @@ height when they retry. Process each event before acknowledging it.
 <Tabs groupId="library">
   <TabItem value="js" label="JavaScript">
 
-    Subscribe directly to each stream for `hotWalletAddress`, starting at height 1 with no upper bound. To resume an
+    Subscribe directly to each stream for index 0's `address`, starting at height 1 with no upper bound. To resume an
     interrupted subscription, persist the last successfully processed height separately for each stream and reopen it
     at that height plus one.
 
     ```javascript
     import { AttoHeight } from '@attocash/commons-core';
 
-    const txJob = nodeClient.onTransactionByPublicKey(
-      hotWalletAddress.publicKey,
+    const txJob = nodeClient.onTransactionByAddress(
+      address,
       AttoHeight.MIN,
       null,
-      (tx) => console.log('Transaction event:', tx.hash),
+      (tx) => console.log('Transaction event:', tx.hash.toString()),
       (err) => { if (err) console.warn('Transaction monitor error:', err.message); }
     );
 
-    const entryJob = nodeClient.onAccountEntryByPublicKey(
-      hotWalletAddress.publicKey,
+    const entryJob = nodeClient.onAccountEntryByAddress(
+      address,
       AttoHeight.MIN,
       null,
-      (entry) => console.log('Account entry event:', entry.hash),
+      (entry) => console.log('Account entry event:', entry.hash.toString()),
       (err) => { if (err) console.warn('Account entry monitor error:', err.message); }
     );
 
-    // Call this during shutdown and await both cancellations.
-    async function stopMonitoring() {
+    export async function stopDemo() {
       await txJob.cancelAndJoin();
       await entryJob.cancelAndJoin();
+      wallet.close();
     }
     ```
+
+    To run the complete example, replace the two `.invalid` URLs with your local test endpoints. Start `node` in the project directory and enter `const demo = await import('./advanced.mjs')` at the prompt. Leave that session open: restarting generates a new seed and different addresses.
+
+    To try a send, fund the printed `Account[0] address` with test funds on that network. Once its confirmed balance covers 100.1 ATTO, enter `await demo.sendTestPayment()` once. Wait for the recipient credit on your test node before shutting down. When finished, enter `await demo.stopDemo()` and then `.exit`.
 
   </TabItem>
   <TabItem value="kotlin" label="Kotlin">
