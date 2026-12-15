@@ -9,7 +9,9 @@ description: Give an AI agent a funded Atto wallet, approve bounded spending, ma
 
 An agent can pay for an API by using a wallet to send the quoted amount within an owner-approved budget. For direct Atto payments, the service verifies the confirmed Send and matches its transaction hash to the order before returning the result.
 
-Atto provides wallet tools for the payment step through [MCP](/docs/integration/mcp), the [CLI](/docs/integration/cli), and [N8N](/docs/integration/n8n). The CLI and MCP packages are in beta. A general merchant's quote, order matching, and result delivery still need application logic. The [micropayment roadmap](/docs/roadmap#phase-7-micropayment-rails) includes an x402-style paid HTTP flow and a paid demo endpoint; this guide demonstrates a native transfer, not an automatic paid API client.
+Atto provides wallet tools for the payment step through [MCP](/docs/integration/mcp), the [CLI](/docs/integration/cli), and [N8N](/docs/integration/n8n). The CLI and MCP packages are in beta. A general merchant's quote, order matching, and result delivery still need application logic.
+
+For a service that requests payment over HTTP, see [how the same price appears in x402](#compare-a-wallet-amount-with-an-x402-quote) and the [micropayment roadmap](/docs/roadmap#phase-7-micropayment-rails).
 
 For an overview of Atto's agent payment tools and where they fit, see [Agent payments](/agent-payments).
 
@@ -95,6 +97,19 @@ The merchant must independently verify the **confirmed Send** on the intended ne
 The merchant can deliver after verifying the confirmed send. Its own Receive or Open transaction makes the funds spendable in its account; that is a separate step from verifying the customer paid.
 
 `requestId` prevents duplicate payment attempts within the local wallet profile. It is not transmitted as an invoice number or payment reference. Your application must pass the hash and order identifier through its own API flow. Payment confirmation also does not prove that the API delivered its result; handle result retrieval separately from payment retries.
+
+### Compare a wallet amount with an x402 quote
+
+The wallet and an [Atto x402 `exact` quote](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_atto.md) express the same price in different units. Here is the example above in both formats.
+
+| Where | Amount field | Unit or asset field |
+| --- | --- | --- |
+| Wallet `send` arguments | `"amount": "0.0001"` | `"unit": "ATTO"` |
+| x402 `PaymentRequirements` | `"amount": "100000"` | `"asset": "atto"` |
+
+One ATTO equals 1,000,000,000 raw units, so 0.0001 ATTO equals 100,000 raw units. Copying `"100000"` into a wallet request with `"unit": "ATTO"` would request **100,000 ATTO**.
+
+In the x402 authorization flow, the facilitator submits the signed transaction for settlement. **Do not also run `send` for that order.** Verification checks the signed payment. Settlement requires network confirmation of the exact Send hash.
 
 ## Recover an uncertain payment {#recover-an-uncertain-payment}
 
