@@ -106,8 +106,10 @@ Let apps and agents pay for individual API and tool calls with fast confirmation
 
 <Disclosure summary="Planned work on micropayment rails">
 
-Marketplace already uses x402 for direct ATTO and XNO payments. Its integration guide covers payment receipts and safe
-retries. The Atto and Nano x402 proposals are open upstream. [Marketplace integration](https://atto.market/integration#integration-shared-direct-payment-flow), [Atto proposal](https://github.com/x402-foundation/x402/pull/715), [Nano proposal](https://github.com/x402-foundation/x402/pull/3432)
+Marketplace already uses x402 for direct ATTO and XNO payments. The [Marketplace integration guide](https://atto.market/integration#integration-shared-direct-payment-flow)
+covers payment receipts and safe retries. The upstream x402 repository now includes the
+[Atto `exact` scheme](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_atto.md).
+See the [Nano proposal](https://github.com/x402-foundation/x402/pull/3432) for the corresponding XNO work.
 
 The wallet CLI and MCP already support per-payment and rolling spending limits, approved source accounts, and
 request-ID recovery. [CLI guide](/build/cli), [MCP guide](/build/mcp), [First agent payment](/docs/integration/agent-payments)
