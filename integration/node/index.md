@@ -11,6 +11,9 @@ A node gives applications access to the network, allowing them to view the ledge
 also participate in consensus, while others are primarily responsible for maintaining a full copy of the ledger
 containing all transactions from the network's inception.
 
+See [how Atto nodes confirm payments](/docs/integration/node/how-it-works) for a walkthrough of validation,
+representative voting, signed timestamps and ledger synchronization.
+
 ## Quick Reference
 
 ### Ports
@@ -68,13 +71,22 @@ reduce synchronization throughput when used.
 
 ## Choose a Node Role
 
-There are two node roles. Choose the role before initializing the database: changing roles later requires deleting the
-database and completing a fresh bootstrap.
+The deployment examples cover two common configurations. A voter can also serve history. See
+[which votes each role receives](/docs/integration/node/how-it-works#which-votes-do-atto-voters-and-historical-nodes-see)
+for how this affects payment confirmation.
+
+On the `live` profile, voters keep serving history by default. You can add a signer to a historical
+node and keep its database.
+
+A voter running with `ATTO_NODE_FORCE_HISTORICAL=false` skips recording account history. Turning
+historical storage back on leaves gaps for that period. To serve a complete history, bootstrap a
+fresh database and keep the original until you have verified the new one.
 
 ### Historical Node {#historical-node}
 
-A historical node maintains and publishes the full ledger. It provides REST access for applications and does not sign
-consensus votes. It does not require role-specific environment variables beyond the shared node configuration.
+A historical node maintains and publishes the full ledger. In the historical-only configuration it provides
+REST access for applications, checks votes locally and signs no consensus votes. It requires only the shared
+node configuration.
 
 ### Voter Node {#voter-node}
 
