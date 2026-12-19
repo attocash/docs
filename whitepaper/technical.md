@@ -169,6 +169,8 @@ During an election, the node uses its current representative weights to total vo
 
 The practical safety concern is whether nodes counting votes against different balance distributions can confirm different successors to the same account block. A formal analysis would need to establish when honest nodes must agree and how much dishonest or unavailable weight the protocol can tolerate. The 65% setting alone supplies neither that fault bound nor a guarantee of agreement across network partitions.
 
+For a worked example, see [how Atto nodes confirm payments](/docs/integration/node/how-it-works). The guide follows two competing spends and explains [what a signed timestamp can establish](/docs/integration/node/how-it-works#timestamp-epochs).
+
 ## Performance and Security Considerations
 
 ### What determines payment latency
