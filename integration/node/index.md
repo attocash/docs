@@ -75,8 +75,12 @@ The deployment examples cover two common configurations. A voter can also serve 
 [which votes each role receives](/docs/integration/node/how-it-works#which-votes-do-atto-voters-and-historical-nodes-see)
 for how this affects payment confirmation.
 
-Choose the role before initializing the database. Changing roles later requires deleting the database and
-completing a fresh bootstrap.
+On the `live` profile, voters keep serving history by default. You can add a signer to a historical
+node and keep its database.
+
+A voter running with `ATTO_NODE_FORCE_HISTORICAL=false` skips recording account history. Turning
+historical storage back on leaves gaps for that period. To serve a complete history, bootstrap a
+fresh database and keep the original until you have verified the new one.
 
 ### Historical Node {#historical-node}
 

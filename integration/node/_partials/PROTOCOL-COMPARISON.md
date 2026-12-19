@@ -54,7 +54,7 @@ There is a limit. An unrelated account last used in 2024 can still publish a blo
 The clock check limits future dates. A large delay can reduce [queue priority][groups], but age alone
 does not invalidate the block. The schedule cannot retire an old rule everywhere at midnight.
 
-### How Nano epoch blocks work <!-- #how-this-differs-from-nano-epoch-blocks -->
+### How Nano epoch blocks work
 
 A [Nano epoch block][nano] can upgrade an idle account. For an existing account, a designated signer
 extends the current head by one epoch. The [ledger checks][nano-ledger] the signature and work and
@@ -63,8 +63,8 @@ open directly at epoch v2 with zero balance and no representative. Only an owner
 can claim the funds.
 
 In a [Nano ledger test][nano-test], a v2 sender pays a v1 recipient. The Send records its epoch in the
-receivable. At receipt, the node takes the higher of the sender's recorded epoch and the recipient's
-current epoch. The recipient stays at v1 until receipt, then advances to v2. Both systems let an ordinary
+receivable. At receipt, the node [takes the higher][nano-receive] of the sender's recorded epoch and
+the recipient's current epoch. The recipient stays at v1 until receipt, then advances to v2. Both systems let an ordinary
 receipt carry a rule forward. Atto obtains that effect from the timestamp order it already checks.
 
 ### What Nano changed with epochs v1 and v2
@@ -75,7 +75,7 @@ receipt carry a rule forward. Atto obtains that effect from the timestamp order 
   required eight times the expected work of v1, while receiving required one eighth as much.
   The [threshold depended on the block subtype][nano-work].
 - **Other changes** used other mechanisms. Voting by hash began on a [fixed date][nano-date] in 2018.
-  Final votes activated separately in June 2021. The [state block v2 proposal][nano-proposal] describes
+  [Final votes][nano-final] activated separately in June 2021. The [state block v2 proposal][nano-proposal] describes
   a distinct format change.
 
 Atto can keep the work calculation simple because nodes already know the schedule and can read all
@@ -124,8 +124,9 @@ the different bases and the different tests.
 
 ![Atto reaches quorum with 11.7B of 18B ATTO online. In the Nano example, 70M XNO in final support clears the 67M threshold, but the 65M lead falls short by 2M.](https://atto.cash/img/protocol-comparison/quorum-tests.svg)
 
-An Atto voter can proceed to storage after one exchange of provisional votes. Atto [voters][voter]
-and [relays][relay] send provisional votes to [voting peers][routing] and final votes to all peers.
+An Atto voter can proceed to storage after one exchange of provisional votes. When Atto voters
+[send][voter] or [rebroadcast][relay] votes, they send provisional votes to [voting peers][routing]
+and final votes to all peers.
 A historical-only node therefore normally sees final votes alone. Its [live vote check][push] and
 [election][election] still allow eligible provisional votes to count if it receives them.
 
@@ -161,9 +162,9 @@ Does calculating the work rule from a block make confirmation faster? The publis
 cannot isolate that effect. They do show how quickly an Atto node processed independent account chains
 in a controlled workload.
 
-On [11 December 2026][december-run], feeless-benchmarks ran ten paired tests. In each pair, Atto
-and Nano ran separately on the same host, each with one voter and fresh storage. Each of 500 accounts
-sent 100 payments in sequence, waiting for each to finish. All 50,000 Sends succeeded in every run
+On [11 December 2026][december-run], feeless-benchmarks ran ten jobs. In each job, Atto and Nano
+ran separately on the same host with one voter and fresh storage. Each of 500 accounts sent 100
+payments in sequence, waiting for each to finish. All 50,000 Sends succeeded in every run
 for both implementations.
 
 Imagine sorting the 50,000 Sends in one run from fastest to slowest. The **p50** is the wait for
@@ -189,10 +190,10 @@ preserve the unrounded measurements from the job logs.
 
 Atto completed more Sends per second at the median. The ranges overlap for all three measures.
 
-The [runner][benchmark-image] pulled Atto's `live` image. The [package registry][live-package]
-links that tag to v1.40, but the run's image manifests have expired, so the exact image digest
-cannot be verified. The repository's [earlier results][bench] and [saved manifests][samples]
-cover Atto 1.38.
+The [runner][benchmark-image] pulled Atto's `live` image and ran it on the [local network][benchmark-profile]
+(`SPRING_PROFILES_ACTIVE=local`). The [package registry][live-package] associated that tag with v1.40.
+The run's image manifests have expired, so the exact image digest cannot be verified. The repository's
+[earlier results][bench] and [saved manifests][samples] cover Atto 1.38.
 
 The [timer][method] started after signing and proof of work. Atto used MySQL and returned the matching
 transaction from `POST /transactions/stream`. Nano used LMDB on its development network and required both
@@ -233,7 +234,7 @@ which payment Bob should accept.
 
 ![With identical fixed weights, two groups of 11.7B ATTO at opposite ends of an 18B pool still share 5.4B ATTO.](https://atto.cash/img/protocol-comparison/weight-overlap.svg)
 
-### What would a shared voting checkpoint change for Atto? <!-- #what-the-rai-paper-proposes-for-validator-epochs -->
+### What would a shared voting checkpoint change for Atto?
 
 Suppose enough representatives have signed votes for Bob's payment, but some messages are still in
 transit when voting power changes hands. How should the next voters know which earlier votes to honor?
@@ -242,9 +243,10 @@ payment path for the last step of a committee change.
 
 In the preprint [Validator Changes and Equivocation Tolerance for Payments][rai], Rui Morais proposes
 binding votes to a committee and preserving evidence of pending confirmations in a shared checkpoint.
-The [RAI manuscript][rai-draft] and [supplement][rai-supplement] assume authenticated committees.
-The prototype gives each member one vote. The [Nano community's funding announcement][fund] describes
-support for consensus research. Neither Nano V28.2 nor [Atto Node v1.40][atto-release] uses this handover.
+In the [RAI manuscript][rai-draft], the model and prototype give each member of an authenticated
+committee one vote. The [supplement][rai-supplement] sketches how weighted voting might work, but
+the model checks and experiments use equal weights. Neither Nano V28.2 nor [Atto Node v1.40][atto-release]
+uses this handover.
 
 Atto lets Dana change representatives without waiting for a committee boundary. If every node took
 a snapshot at midnight, one might record her balance under R and another under S. A shared checkpoint
@@ -279,15 +281,16 @@ validation path and the checks a wallet can make before retrying a payment.
 [weight]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/vote/weight/VoteWeighter.kt
 [settings]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/resources/application.yaml
 [vote]: https://github.com/attocash/commons/blob/979b0103a6c8b554848be5fbd271fc88037e7df7/commons-core/src/commonMain/kotlin/cash/atto/commons/AttoVote.kt
-[save]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/account/AccountService.kt#L160-L193
+[save]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/account/AccountService.kt#L160-L195
 [voter]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/election/ElectionVoter.kt
 [routing]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/network/NetworkMessage.kt#L43-L64
-[relay]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/vote/VoteRebroadcaster.kt#L96-L122
+[relay]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/vote/VoteRebroadcaster.kt#L96-L125
 [push]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/protocol/AttoVotePush.kt#L13-L20
 [receive]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/transaction/validation/validator/ReceiveValidator.kt
 [work]: https://github.com/attocash/commons/blob/979b0103a6c8b554848be5fbd271fc88037e7df7/commons-core/src/commonMain/kotlin/cash/atto/commons/AttoWork.kt
 [december-run]: https://github.com/rotilho/feeless-benchmarks/actions/runs/48883996079
 [benchmark-image]: https://github.com/rotilho/feeless-benchmarks/blob/2cc9ea196d05b13e67ed16ae0e40648f4f839cc1/benchmark-atto/src/main/kotlin/dev/feeless/benchmarks/atto/AttoNodeSpec.kt#L128
+[benchmark-profile]: https://github.com/rotilho/feeless-benchmarks/blob/2cc9ea196d05b13e67ed16ae0e40648f4f839cc1/benchmark-atto/src/main/kotlin/dev/feeless/benchmarks/atto/AttoNodeSpec.kt#L65-L68
 [live-package]: https://github.com/orgs/attocash/packages/container/node/1541198178?tag=1.40-live
 [bench]: https://github.com/rotilho/feeless-benchmarks/blob/2cc9ea196d05b13e67ed16ae0e40648f4f839cc1/docs/results.md#ten-run-500-account-ranges
 [samples]: https://github.com/rotilho/feeless-benchmarks/blob/2cc9ea196d05b13e67ed16ae0e40648f4f839cc1/results/common-runner/500-account-ranges.json
@@ -297,10 +300,12 @@ validation path and the checks a wallet can make before retrying a payment.
 [future]: https://github.com/attocash/commons/blob/979b0103a6c8b554848be5fbd271fc88037e7df7/commons-core/src/commonMain/kotlin/cash/atto/commons/AttoBlock.kt#L130-L144
 [ordering]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/transaction/validation/validator/BlockValidator.kt#L49-L63
 [nano]: https://docs.nano.org/protocol-design/blocks/#epoch-blocks
-[nano-ledger]: https://github.com/nanocurrency/nano-node/blob/0d8eea4524b8da626cbab50c286c48eae25c76a9/nano/secure/ledger.cpp#L319-L445
+[nano-ledger]: https://github.com/nanocurrency/nano-node/blob/0d8eea4524b8da626cbab50c286c48eae25c76a9/nano/secure/ledger.cpp#L386-L445
+[nano-receive]: https://github.com/nanocurrency/nano-node/blob/0d8eea4524b8da626cbab50c286c48eae25c76a9/nano/secure/ledger.cpp#L319-L378
 [nano-test]: https://github.com/nanocurrency/nano-node/blob/0d8eea4524b8da626cbab50c286c48eae25c76a9/nano/core_test/ledger.cpp#L3998-L4055
 [nano-v1]: https://github.com/nanocurrency/nano-docs/blob/f81289d2f4edcce4f58b2144d4e9e36c338ac1ee/docs/releases/network-upgrades.md#L130-L141
-[nano-v2]: https://github.com/nanocurrency/nano-docs/blob/f81289d2f4edcce4f58b2144d4e9e36c338ac1ee/docs/releases/network-upgrades.md#L57-L80
+[nano-v2]: https://github.com/nanocurrency/nano-docs/blob/f81289d2f4edcce4f58b2144d4e9e36c338ac1ee/docs/releases/network-upgrades.md#L63-L80
+[nano-final]: https://github.com/nanocurrency/nano-docs/blob/f81289d2f4edcce4f58b2144d4e9e36c338ac1ee/docs/releases/network-upgrades.md#L48-L61
 [nano-work]: https://github.com/nanocurrency/nano-node/blob/0d8eea4524b8da626cbab50c286c48eae25c76a9/nano/lib/constants.cpp#L101-L119
 [nano-proposal]: https://github.com/nanocurrency/roadmap/issues/11
 [nano-date]: https://github.com/nanocurrency/nano-docs/blob/f81289d2f4edcce4f58b2144d4e9e36c338ac1ee/docs/releases/network-upgrades.md#L147-L154
@@ -327,7 +332,6 @@ validation path and the checks a wallet can make before retrying a payment.
 [rai]: https://eprint.iacr.org/2026/3288
 [rai-draft]: https://github.com/Fiono11/rsnano-node/blob/c219ab79b3fe482137dca064cbf1c58b303f6c24/RAI_LaTeX/main.pdf
 [rai-supplement]: https://github.com/Fiono11/rsnano-node/blob/c219ab79b3fe482137dca064cbf1c58b303f6c24/RAI_LaTeX/supplement.pdf
-[fund]: https://www.reddit.com/r/nanocurrency/comments/1qtwz9g/allocating_the_developer_fund_a_peerreviewed/
 [stream]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/protocol/AttoVoteStreamResponse.kt#L14-L20
 [head]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/bootstrap/discovery/LastDiscoverer.kt
 [gap]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/bootstrap/discovery/GapSession.kt
@@ -335,7 +339,7 @@ validation path and the checks a wallet can make before retrying a payment.
 [bootstrap]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/bootstrap/unchecked/UncheckedTransactionProcessor.kt
 [ascending]: https://github.com/nanocurrency/nano-node/blob/0d8eea4524b8da626cbab50c286c48eae25c76a9/nano/node/bootstrap/bootstrap_service.cpp#L306-L359
 [bundled]: https://github.com/nanocurrency/nano-node/blob/0d8eea4524b8da626cbab50c286c48eae25c76a9/nano/secure/ledger.cpp#L1132-L1164
-[previous]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/transaction/validation/validator/PreviousValidator.kt#L17-L31
+[previous]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/transaction/validation/validator/PreviousValidator.kt#L17-L32
 [groups]: https://github.com/attocash/node/blob/471c73c9eeef911a2d43beaa4c776dd58affae47/src/main/kotlin/cash/atto/node/transaction/prioritization/TransactionQueue.kt
 [network]: https://github.com/attocash/commons/blob/979b0103a6c8b554848be5fbd271fc88037e7df7/commons-core/src/commonMain/kotlin/cash/atto/commons/AttoNetwork.kt#L17-L37
 [version]: https://github.com/attocash/commons/blob/979b0103a6c8b554848be5fbd271fc88037e7df7/commons-core/src/commonMain/kotlin/cash/atto/commons/AttoBlock.kt#L20
