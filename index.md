@@ -63,6 +63,7 @@ Reward eligibility, rates, and timing depend on the current rules for each route
 - **[Wallet API](/api/wallet)** - Wallet service endpoints
 
 ### Advanced Topics
+- **[How Atto nodes confirm payments](/docs/integration/node/how-it-works)** - Follow a payment through validation, voting and storage, and see how signed timestamps support time-based rules
 - **[Atto Tools](/docs/tools)** - Inspect encodings, hashes, addresses, keys, blocks, transactions, and live network data
 - **[Offline Signing](/docs/integration/advanced/offline-signing-with-atto-commons)** - Sign transactions offline with atto-commons
 - **[Protocol Reference](/docs/integration/advanced/protocol-offline-signing-reference)** - Offline signing protocol specification
