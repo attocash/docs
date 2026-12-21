@@ -181,6 +181,8 @@ The [metrics page](/metrics) displays daily and seven-day confirmation statistic
 
 P50 is the median observed interval: half the observations are at or below it. P95 and P99 describe the slower portions of the sample, with 95% and 99% of observations at or below their respective values. The remaining observations can take longer. Throughput also depends on the workload, hardware, network layout and software version.
 
+From 13 to 20 December 2026, VC9Cool measured the same interval on a single mainnet node in Frankfurt for a [paid Atto Marketplace task](https://atto.market/tasks/0185fbfa-50b7-4b0e-a213-48bcd0ea3a61). Across 4,914 transactions, the median time from receipt to storage was 133 ms (P95 199 ms, P99 267 ms). The [Frankfurt node report](https://vc9cool.github.io/atto-node-latency-dec-2026/) includes the raw timestamps and SQL queries needed to reproduce these figures.
+
 ### Feeless transfers still consume resources
 
 Separate account chains allow unrelated accounts to advance concurrently, but nodes share finite CPU, bandwidth, memory and database capacity across those accounts. They must validate transactions and votes, store history and catch up after downtime. More powerful hardware may increase capacity while making independent node operation more expensive.
