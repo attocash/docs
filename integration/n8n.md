@@ -58,6 +58,8 @@ During the same activation, the trigger reconnects after the last emitted height
 
 For example, suppose one account emits heights 12, 13, and 14. If the workflow succeeds at 12 and 14 but fails at 13, its saved checkpoint cannot advance past 12. On reactivation from that saved checkpoint, the trigger can replay 13 and 14. Other selected accounts maintain their own checkpoints.
 
+If an essential downstream write fails and cannot be recovered, the workflow execution must finish with an error. **On Error > Continue** can mask that failure as a successful run, allowing the checkpoint to advance and skip the unwritten event on reactivation. Use **Stop Workflow**, or route an unrecovered error to a [Stop And Error node](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.stopanderror/). Idempotency protects against duplicates; it cannot recover an event skipped because its failed write was reported as successful.
+
 The checkpoint is updated in memory when a workflow run succeeds and is persisted by n8n on a later production emission. A restart before that save can replay even the last successful event in a bounded stream. Treat the trigger as replayable, not exactly-once: for downstream records, use a durable unique key comprising the network, event kind, `address`, and `height`, and atomically record it with the downstream write when possible. For an external side effect, pass a stable idempotency key if the destination supports one. Do not assume an emitted item proves the downstream operation committed. See the [trigger resume and checkpoint reference](https://github.com/attocash/integrations-n8n#atto-trigger) for details.
 
 ## Enable signing only where it is needed
