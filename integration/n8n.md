@@ -50,6 +50,16 @@ When the trigger reconnects, the node can emit the same incoming Send again if i
 
 A receivable is an incoming payment waiting to be received by its destination account. The trigger only reports it. To receive funds, connect an **Atto** node using **Receivable > Receive**, with signing credentials for that destination. This step publishes a receive transaction, or opens the account for its first payment. See the [incoming-to-receive example](https://github.com/attocash/integrations-n8n/blob/main/examples/incoming-to-receive.json).
 
+## Resume a confirmed account stream after a restart
+
+For a workflow that processes confirmed **Transaction** or **Account Entry** events, configure **Atto Trigger** with **Query Mode > Manual Addresses** (or **Credentials Address**) and the desired accounts. **From Height** is the first height to include; **To Height** is optional and stops reconnection once every selected account reaches that height. Enter large heights as decimal text to avoid rounding. Manual addresses require only the Node URL, not a signing credential.
+
+During the same activation, the trigger reconnects after the last emitted height for each address. To continue across production workflow restarts, turn on **Resume on Reactivation**. This setting is available for address-filtered Transaction and Account Entry events, not Receivable, Hash, or All queries. By default it is off, and manual tests always start at the configured From Height.
+
+For example, suppose one account emits heights 12, 13, and 14. If the workflow succeeds at 12 and 14 but fails at 13, its saved checkpoint cannot advance past 12. On reactivation from that saved checkpoint, the trigger can replay 13 and 14. Other selected accounts maintain their own checkpoints.
+
+The checkpoint is updated in memory when a workflow run succeeds and is persisted by n8n on a later production emission. A restart before that save can replay even the last successful event in a bounded stream. Treat the trigger as replayable, not exactly-once: for downstream records, use a durable unique key comprising the network, event kind, `address`, and `height`, and atomically record it with the downstream write when possible. For an external side effect, pass a stable idempotency key if the destination supports one. Do not assume an emitted item proves the downstream operation committed. See the [trigger resume and checkpoint reference](https://github.com/attocash/integrations-n8n#atto-trigger) for details.
+
 ## Enable signing only where it is needed
 
 Sending, receiving, and changing representatives need:
