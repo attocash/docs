@@ -60,7 +60,9 @@ atto balances --index 7
 atto receivables --index 7
 ```
 
-Run `atto address activate 7` to include it in default balance checks, watches and automatic receiving. Activation alone does not credit pending payments.
+Run `atto address activate 7` to include it in default balance checks and new watches. Restart `atto watch receivable` if it was already running.
+
+Activation alone does not credit pending payments. A running `atto wallet receive` in the same profile picks up the address automatically.
 
 ## Watch or receive incoming payments
 
