@@ -42,6 +42,26 @@ atto balances
 
 The default network is LIVE. Check the network and directory in `wallet status` before funding or using the wallet. `atto doctor` provides read-only environment diagnostics if setup or connectivity fails.
 
+### Restore an address beyond index 0
+
+Before moving wallets, record each address you use and its index from `atto address list`. Importing your phrase into a fresh profile starts with index `0` only. Even `atto balances --all` checks only saved addresses.
+
+For example, if you used index `7`, save it again and compare the derived address with your record:
+
+```sh
+atto address derive 7
+atto address list
+```
+
+A newly derived address is inactive. You can check its balance and pending payments without activating it:
+
+```sh
+atto balances --index 7
+atto receivables --index 7
+```
+
+Run `atto address activate 7` to include it in default balance checks, watches and automatic receiving. Activation alone does not credit pending payments.
+
 ## Watch or receive incoming payments
 
 To observe incoming payment events:
