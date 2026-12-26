@@ -1,0 +1,171 @@
+---
+title: How do I charge ATTO for an API or MCP tool?
+sidebar_label: Charge for an API
+sidebar_position: 0.6
+description: Put an API route or MCP tool behind a small ATTO payment. Quote an exact amount, check the confirmed Send, and return the result with a receipt.
+---
+
+# How do I charge ATTO for an API or MCP tool?
+
+Give each request an order with its own exact amount. The buyer pays from any Atto wallet and repeats the request with the transaction hash. Your server checks the confirmed Send, then returns the result and a receipt.
+
+The [paid API example](https://github.com/attocash/integrations/tree/main/examples/paid-api) does this in a small Node.js server. It sells dice rolls through an HTTP route and an MCP tool. You replace the dice with your own product.
+
+The server needs an address to be paid at. It never holds a private key.
+
+## Run the example
+
+You need Node.js 24.15 or newer and an Atto address you control. The [web wallet](/wallet) and the [CLI](/docs/integration/cli) can both give you one.
+
+```sh
+git clone https://github.com/attocash/integrations.git
+cd integrations/examples/paid-api
+npm install
+ATTO_DESTINATION=atto://YOUR_ADDRESS npm start
+```
+
+In PowerShell, replace the last line with:
+
+```powershell
+$env:ATTO_DESTINATION = 'atto://YOUR_ADDRESS'
+npm start
+```
+
+The server uses the LIVE network. It listens only on your own computer until you change that.
+
+## Buy a result from the terminal
+
+Ask for a roll:
+
+```sh
+curl "http://127.0.0.1:8787/roll?sides=20"
+```
+
+The server saves an order and answers `402 Payment Required`. This is part of the answer:
+
+```json
+{
+  "error": "payment_required",
+  "order": {
+    "id": "c06e601f-3d60-46a2-8e3f-5557576e1806",
+    "network": "LIVE",
+    "amount": "0.001007733",
+    "unit": "ATTO",
+    "expiresAt": "2026-12-26T16:58:40.950Z"
+  }
+}
+```
+
+The full answer also has a ready-made `atto send` command under `pay.cli`. Check the address and the amount, then run it from a [funded CLI wallet](/docs/integration/cli). It sends real ATTO. The buyer needs a different account from the one being paid.
+
+When the wallet reports the transaction hash, repeat the request with the order ID and the hash:
+
+```sh
+curl -H "Atto-Order: ORDER_ID" -H "Atto-Payment: HASH" http://127.0.0.1:8787/roll
+```
+
+```json
+{
+  "result": { "sides": 20, "roll": 13 },
+  "receipt": {
+    "orderId": "ORDER_ID",
+    "network": "LIVE",
+    "hash": "HASH",
+    "sender": "atto://BUYER_ADDRESS",
+    "destination": "atto://YOUR_ADDRESS",
+    "amount": "0.001007733",
+    "unit": "ATTO",
+    "amountRaw": "1007733",
+    "paidAt": "2026-12-26T16:45:12.804Z"
+  }
+}
+```
+
+If the connection drops, send the same request again. You get the same roll. A new roll needs a new order.
+
+## Let an agent buy it
+
+The same server offers a `roll_dice` tool at `/mcp`. The agent needs two connections: your paid tool, and the [Atto wallet MCP](/docs/integration/mcp) with a [small spending allowance](/docs/integration/agent-payments#approve-a-small-allowance).
+
+Add the paid tool to your client. The exact format depends on the client:
+
+```json
+{
+  "mcpServers": {
+    "paid-dice": {
+      "type": "http",
+      "url": "http://127.0.0.1:8787/mcp"
+    }
+  }
+}
+```
+
+Then ask:
+
+> Roll a 20-sided die with roll_dice. If it costs 0.002 ATTO or less, pay from account 0 and show me the roll and the receipt.
+
+The first call returns an order. Its `pay.mcp.arguments` are the arguments for the wallet's `send` tool. The order ID is also the wallet's `requestId`, so repeating the same `send` does not pay twice. The agent then calls `roll_dice` again with `orderId` and `paymentHash`.
+
+Host a paid tool yourself, as this example does. A tool that runs on the buyer's computer cannot protect the payment check, because the buyer can edit it.
+
+## How a payment is matched to its order
+
+An Atto Send has no memo, and anyone can read its hash on the public ledger. A hash alone does not show which order it was for. The server requires all of these before it runs your product:
+
+| Check | What it prevents |
+| --- | --- |
+| The node returns the Send as a confirmed transaction, and Commons recomputes the same hash from its block | Delivering before confirmation, or on an answer that does not belong to the hash |
+| The network and the address match the order | Paying on a test network, or paying someone else |
+| The amount matches to the last raw unit. Each open order adds up to 9,999 raw units to the price, so no two share an amount | Using another buyer's payment |
+| The signed time falls within the order's 15 minutes, with one minute of clock difference allowed on each side | Using an older payment of the same amount |
+| The database accepts each hash once per network | Paying for two orders with one Send |
+
+The extra amount is at most 0.000009999 ATTO. If you need to quote round prices, give each order its own receiving address instead.
+
+The order ID is random and only the buyer receives it. Anyone who has both the ID and the hash can read the result, so treat the ID as private.
+
+## What each answer means
+
+The MCP tool returns the same codes in its result.
+
+| Status | Code | What the buyer should do |
+| --- | --- | --- |
+| 200 | | Read the result and the receipt. |
+| 202 | `payment_pending` | Wait 5 seconds and repeat the request. Do not pay again. |
+| 400 | `invalid_input`, `invalid_hash` | Correct the request. |
+| 402 | `payment_required` | Pay the exact amount before the order expires. |
+| 402 | `amount_mismatch`, `recipient_mismatch`, `network_mismatch`, `not_a_send` | Check the hash. This transaction does not pay for this order. |
+| 402 | `outside_order_window` | Contact the seller. The payment was signed too early or too late. |
+| 404 | `unknown_order` | Check the order ID. |
+| 409 | `order_already_paid`, `payment_already_used` | Use the hash that paid for this order. |
+| 500 | `result_failed` | Repeat the request. The payment is recorded. Do not pay again. |
+| 503 | `node_unavailable` | Repeat the request later. Do not pay again. |
+| 503 | `too_many_open_orders` | Ask for a new order in a minute. |
+
+The public LIVE node does not answer `404` for a hash it has not confirmed. It keeps the request open. The example stops waiting after 8 seconds and answers `payment_pending`.
+
+## Sell your own product
+
+Edit `product.mjs`. It has two functions:
+
+- `parseInput` checks the request before a price is quoted, so nobody pays for input you would refuse.
+- `run` does the work after payment. The server saves what it returns and uses that for every repeat.
+
+The input is saved with the order, so a buyer cannot pay for a small job and then ask for a large one.
+
+If your process stops after `run` finishes and before the result is saved, `run` starts again on the next request. When it does something you cannot repeat, such as sending an email, use the `orderId` it receives to check whether that was already done.
+
+Set the price with `ATTO_PRICE`. The [example's README](https://github.com/attocash/integrations/tree/main/examples/paid-api#settings) lists the other settings.
+
+## Before you put it online
+
+- Put an HTTPS reverse proxy in front of the server. It listens on `127.0.0.1` only.
+- Limit how many orders one client can open. Orders are free, and at most 9,999 can be open at one price.
+- Decide which node you trust. The server accepts that node's word that a Send is confirmed. You can [run your own](/docs/integration/node).
+- Back up the database. It holds the paid orders and their results.
+- Decide how you handle wrong amounts and late payments. The server refuses them but cannot return the money.
+- Receive the money. A confirmed Send creates a receivable, and you can spend it after your wallet [receives it](/docs/integration/agent-payments#connect-the-payment-to-an-api-result).
+
+## How this differs from x402
+
+With the [x402 scheme for Atto](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_atto.md), the buyer's client puts a signed Send in the request, and a facilitator publishes it. Here the buyer's wallet publishes the Send, and the request carries only its hash. This works with the wallet tools available today. It is not an x402 endpoint, and x402 clients cannot pay it automatically.
