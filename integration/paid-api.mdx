@@ -100,6 +100,8 @@ Add the paid tool to your client. The exact format depends on the client:
 }
 ```
 
+The allowance example linked above stops at `0.001` ATTO per payment. Each quote is slightly above the price, so at the default price the wallet refuses it with `SPENDING_LIMIT`. If you kept that allowance, stop the server and start it again with `ATTO_PRICE=0.00099` next to `ATTO_DESTINATION`. In PowerShell, set `$env:ATTO_PRICE = '0.00099'` first.
+
 Then ask:
 
 > Roll a 20-sided die with roll_dice. If it costs 0.002 ATTO or less, pay from account 0 and show me the roll and the receipt.
