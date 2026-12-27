@@ -9,7 +9,9 @@ description: Give an AI agent a funded Atto wallet, approve bounded spending, ma
 
 An agent can pay for an API by using a wallet to send the quoted amount within an owner-approved budget. For direct Atto payments, the service verifies the confirmed Send and matches its transaction hash to the order before returning the result.
 
-Atto provides wallet tools for the payment step through [MCP](/docs/integration/mcp), the [CLI](/docs/integration/cli), and [N8N](/docs/integration/n8n). The CLI and MCP packages are in beta. A general merchant's quote, order matching, and result delivery still need application logic. The [micropayment roadmap](/docs/roadmap#phase-7-micropayment-rails) includes an x402-style paid HTTP flow and a paid demo endpoint; this guide demonstrates a native transfer, not an automatic paid API client.
+Atto provides wallet tools for the payment step through [MCP](/docs/integration/mcp), the [CLI](/docs/integration/cli), and [N8N](/docs/integration/n8n). The CLI and MCP packages are in beta. A general merchant's quote, order matching, and result delivery still need application logic.
+
+For a service that requests payment over HTTP, see [how the same price appears in x402](#compare-a-wallet-amount-with-an-x402-quote) and the [micropayment roadmap](/docs/roadmap#phase-7-micropayment-rails).
 
 For an overview of Atto's agent payment tools and where they fit, see [Agent payments](/agent-payments).
 
@@ -62,6 +64,8 @@ Spending access also permits receiving. Ask the assistant to call `receive_all` 
 
 ## Make your first payment {#make-your-first-payment}
 
+For [Atto x402 `exact`](#compare-a-wallet-amount-with-an-x402-quote), **skip the wallet `send` step**. The facilitator submits the signed transaction. Sending a separate transfer can pay for the same order twice.
+
 Choose a recipient whose public address you have independently verified. For a practice transfer, another wallet you control works. For a service, get its quote and check the network, exact amount, destination, expiry, and how it associates a payment hash with your order.
 
 The following example sends real funds. Replace `RECIPIENT_ADDRESS` before asking the assistant to proceed:
@@ -96,6 +100,19 @@ The merchant can deliver after verifying the confirmed send. Its own Receive or 
 
 `requestId` prevents duplicate payment attempts within the local wallet profile. It is not transmitted as an invoice number or payment reference. Your application must pass the hash and order identifier through its own API flow. Payment confirmation also does not prove that the API delivered its result; handle result retrieval separately from payment retries.
 
+### Compare a wallet amount with an x402 quote
+
+The wallet and an [Atto x402 `exact` quote](https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_atto.md) express the same price in different units. Here is the example above in both formats.
+
+| Where | Amount field | Unit or asset field |
+| --- | --- | --- |
+| Wallet `send` arguments | `"amount": "0.0001"` | `"unit": "ATTO"` |
+| x402 `PaymentRequirements` | `"amount": "100000"` | `"asset": "atto"` |
+
+One ATTO equals 1,000,000,000 raw units, so 0.0001 ATTO equals 100,000 raw units. Copying `"100000"` into a wallet request with `"unit": "ATTO"` would request **100,000 ATTO**.
+
+In the x402 authorization flow, the facilitator submits the signed transaction for settlement. **Do not also run `send` for that order.** Verification checks the signed payment. Settlement requires network confirmation of the exact Send hash.
+
 ## Recover an uncertain payment {#recover-an-uncertain-payment}
 
 If a call times out, inspect `journal_get` with the original request ID. Journal states include `reserved`, `signed`, `published`, `unknown`, and `failed`; a timeout or `unknown` does not establish that nothing was paid.
@@ -103,6 +120,8 @@ If a call times out, inspect `journal_get` with the original request ID. Journal
 Keep the same profile, network, request ID, source index, destination, and amount when retrying `send`. This lets the wallet resume or reconcile the recorded payment. A new ID creates a separate payment attempt. Check the recorded outcome before deciding to make a replacement payment, and do not pay again merely because retrieving the API result failed.
 
 ## Use the CLI instead
+
+The commands below are for a direct transfer. For an [x402 payment](#compare-a-wallet-amount-with-an-x402-quote), skip `send`.
 
 After [installing the CLI](/docs/integration/cli#install), you can use the same funded and approved profile. Replace the example directory with the absolute `directory` returned by MCP's `wallet_status`, and replace the recipient:
 
