@@ -87,7 +87,7 @@ Ask for `journal_get` with `{"requestId": "agent-payment-demo-001"}`. A successf
 ## Connect the payment to an API result
 
 :::note Application work beyond the exercise
-The wallet tools handle the transfer. Your service must implement its quote, payment-to-order matching, and API result delivery.
+The wallet tools handle the transfer. Your service must implement its quote, payment-to-order matching, and API result delivery. [Charge for an API or MCP tool](/docs/integration/paid-api) walks through a server that does this.
 :::
 
 The merchant must independently verify the **confirmed Send** on the intended network and match its destination and amount to the quote. It must bind that hash to the correct order, reject reuse for another order, and deliver the result only after those checks. A client-provided hash alone is not proof of payment.
