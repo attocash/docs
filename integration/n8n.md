@@ -48,6 +48,18 @@ To build the lookup manually:
 
 This operation does not sign or publish anything. The credential test checks the Node endpoint only; it does not validate signing material or the Worker service.
 
+## Check whether a particular payment is pending
+
+A sender gives you a Send hash, but **Account > Get** shows the old balance. You can check for that payment without a wallet secret or a running trigger.
+
+1. Connect a **Manual Trigger** to an **Atto** node with the same URL-only credential. Select **Receivable > Get**.
+2. Set **Address Source** to **Manual Addresses**. Enter the recipient's public address in **Addresses**. Leave **Minimum Amount** at `1` and **Minimum Amount Unit** at **Raw**.
+3. Execute the node. Match all 64 hexadecimal digits of the Send hash against each item's `hash`. Ignore letter case (`a` and `A` match). Check `address` for the recipient, `fromAddress` for the sender and `amount.raw` for the amount in raw units. Two payments of the same amount can have different hashes.
+
+A match means the payment was pending when the node reported it. **Get** leaves it pending. The **Receivable > Receive** action below signs and publishes a transaction to credit it.
+
+The default **Max Items** is 25 and **Timeout** is 5,000 milliseconds. If you hit the item limit, raise it and run **Get** again. An empty result or a missing hash alone cannot tell you whether the payment already cleared.
+
 ## Start a workflow from an incoming payment
 
 Add **Atto Trigger** and select event **Receivable**. Choose **Manual Addresses** for **Address Source**, then enter the public address in **Addresses**. This configuration can use the same credential with no wallet secret.
