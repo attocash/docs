@@ -54,7 +54,7 @@ A sender gives you a Send hash, but **Account > Get** shows the old balance. You
 
 1. Connect a **Manual Trigger** to an **Atto** node with the same URL-only credential. Select **Receivable > Get**.
 2. Set **Address Source** to **Manual Addresses**. Enter the recipient's public address in **Addresses**. Leave **Minimum Amount** at `1` and **Minimum Amount Unit** at **Raw**.
-3. Execute the node. Compare each item's `hash` with the full Send hash. Check `address` for the recipient, `fromAddress` for the sender and `amount.raw` for the amount in raw units. Two payments of the same amount can have different hashes.
+3. Execute the node. Match all 64 hexadecimal digits of the Send hash against each item's `hash`. Ignore letter case (`a` and `A` match). Check `address` for the recipient, `fromAddress` for the sender and `amount.raw` for the amount in raw units. Two payments of the same amount can have different hashes.
 
 A match means the payment was pending when the node reported it. **Get** leaves it pending. The **Receivable > Receive** action below signs and publishes a transaction to credit it.
 
